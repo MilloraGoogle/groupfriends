@@ -3,42 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Groupfriends — Real People Chat</title>
+  <title>Groupfriends — Real People Communities</title>
   <style>
     :root {
-      --bg: #0a0812;
-      --sidebar: #120e22;
-      --main: #161129;
-      --card: #1f183a;
+      --bg: #090710;
+      --rail: #0d0a18;
+      --sidebar: #130f24;
+      --main: #18132e;
+      --card: #211a3e;
       --accent: #9333ea;
-      --accent-soft: rgba(147, 51, 234, 0.22);
+      --accent-hover: #a855f7;
+      --accent-soft: rgba(147, 51, 234, 0.24);
       --green: #22c55e;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #2c2250;
+      --border: #2e2454;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top left, #1d1238 0%, var(--bg) 65%);
+      background: radial-gradient(circle at top left, #1e133b 0%, var(--bg) 68%);
       color: var(--text);
       height: 100vh;
       display: flex;
       overflow: hidden;
     }
 
-    /* Sidebar */
+    /* Far-Left Community Rail (Discord style) */
+    .server-rail {
+      width: 72px;
+      background: var(--rail);
+      border-right: 1px solid var(--border);
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .comm-icon-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: 0.14s;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .comm-icon-btn:hover {
+      border-radius: 13px;
+      border-color: var(--accent-hover);
+      background: #2b2152;
+    }
+
+    .comm-icon-btn.active {
+      border-radius: 13px;
+      background: linear-gradient(135deg, #9333ea, #c026d3);
+      border-color: #e9d5ff;
+      box-shadow: 0 0 14px rgba(147, 51, 234, 0.45);
+    }
+
+    .add-comm-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px dashed var(--green);
+      color: #86efac;
+      font-size: 1.5rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: 0.14s;
+      flex-shrink: 0;
+    }
+
+    .add-comm-btn:hover {
+      border-radius: 14px;
+      background: rgba(34, 197, 94, 0.28);
+      color: #fff;
+    }
+
+    .rail-divider {
+      width: 32px;
+      height: 2px;
+      background: var(--border);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Channel & Search Sidebar */
     .sidebar {
-      width: 260px;
+      width: 268px;
       background: var(--sidebar);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 14px;
-      gap: 14px;
+      gap: 12px;
+      flex-shrink: 0;
+      overflow-y: auto;
     }
 
     .brand {
@@ -51,45 +129,66 @@
     }
 
     .brand h1 {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 900;
-      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .real-pill {
       background: rgba(34, 197, 94, 0.16);
       border: 1px solid rgba(34, 197, 94, 0.5);
       color: #86efac;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
     .section-label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
       font-weight: 800;
-      margin-bottom: 6px;
     }
 
-    .room-list {
+    .mini-add-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #e9d5ff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mini-add-btn:hover { border-color: var(--accent-hover); }
+
+    .channel-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
-    .room-btn {
+    .channel-btn {
       background: transparent;
       border: 1px solid transparent;
       color: #cbd5e1;
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 7px 10px;
+      border-radius: 9px;
       text-align: left;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -97,41 +196,56 @@
       align-items: center;
     }
 
-    .room-btn:hover {
+    .channel-btn:hover {
       background: rgba(255, 255, 255, 0.04);
       color: #fff;
     }
 
-    .room-btn.active {
+    .channel-btn.active {
       background: var(--accent-soft);
       border-color: var(--accent);
       color: #fff;
     }
 
-    .room-count {
-      font-size: 0.72rem;
+    .msg-badge {
+      font-size: 0.68rem;
       background: rgba(0, 0, 0, 0.35);
       padding: 2px 6px;
       border-radius: 999px;
       color: #d8b4fe;
     }
 
-    .online-box {
+    .people-box {
       background: rgba(0, 0, 0, 0.28);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
-      max-height: 160px;
+      max-height: 155px;
       overflow-y: auto;
     }
 
-    .online-user {
+    .person-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.79rem;
       padding: 4px 0;
       color: #e2e8f0;
+    }
+
+    .person-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .person-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 700;
     }
 
     .dot {
@@ -142,6 +256,8 @@
       flex-shrink: 0;
     }
 
+    .dot.offline { background: #64748b; }
+
     .me-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -149,24 +265,24 @@
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .me-input {
       width: 100%;
-      background: rgba(0, 0, 0, 0.3);
+      background: rgba(0, 0, 0, 0.32);
       border: 1px solid var(--border);
       color: #fff;
-      padding: 7px 9px;
+      padding: 6px 8px;
       border-radius: 8px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       outline: none;
     }
 
-    .me-input:focus { border-color: var(--accent); }
+    .me-input:focus { border-color: var(--accent-hover); }
 
-    /* Chat Area */
+    /* Main Chat Workspace */
     .chat-area {
       flex: 1;
       display: flex;
@@ -174,30 +290,95 @@
       min-width: 0;
     }
 
-    .chat-header {
+    .top-bar {
       background: var(--main);
       border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .search-wrap {
+      flex: 1;
+      max-width: 440px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--accent-hover); }
+
+    .search-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #140f26;
+      border: 1px solid var(--accent-hover);
+      border-radius: 12px;
+      padding: 10px;
+      z-index: 30;
+      max-height: 320px;
+      overflow-y: auto;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .search-dropdown.open { display: block; }
+
+    .search-group-title {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: #c4b5fd;
+      font-weight: 800;
+      margin: 6px 0 4px;
+    }
+
+    .search-item {
+      padding: 7px 9px;
+      border-radius: 8px;
+      cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      font-size: 0.83rem;
+      background: rgba(255, 255, 255, 0.02);
+      margin-bottom: 4px;
+    }
+
+    .search-item:hover { background: var(--accent-soft); }
+
+    .channel-meta {
+      min-width: 180px;
     }
 
     .room-title {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
     }
 
     .room-sub {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
     .header-actions {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .small-btn {
@@ -206,12 +387,12 @@
       color: #e2e8f0;
       padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .small-btn:hover { border-color: var(--accent); }
+    .small-btn:hover { border-color: var(--accent-hover); }
 
     .messages {
       flex: 1;
@@ -225,9 +406,9 @@
     .empty-state {
       margin: auto;
       text-align: center;
-      max-width: 420px;
+      max-width: 440px;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.5;
       background: rgba(255, 255, 255, 0.02);
       border: 1px dashed var(--border);
@@ -246,7 +427,7 @@
 
     .msg.mine {
       align-self: flex-end;
-      background: linear-gradient(135deg, rgba(147, 51, 234, 0.34), rgba(88, 28, 135, 0.42));
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.34), rgba(88, 28, 135, 0.44));
       border-color: rgba(192, 132, 252, 0.45);
     }
 
@@ -278,7 +459,7 @@
     .composer-bar {
       background: var(--main);
       border-top: 1px solid var(--border);
-      padding: 12px 18px;
+      padding: 12px 16px;
       display: flex;
       gap: 10px;
     }
@@ -294,7 +475,7 @@
       outline: none;
     }
 
-    .msg-input:focus { border-color: var(--accent); }
+    .msg-input:focus { border-color: var(--accent-hover); }
 
     .send-btn {
       background: linear-gradient(135deg, #9333ea, #c026d3);
@@ -307,91 +488,224 @@
       font-size: 0.88rem;
     }
 
-    @media (max-width: 720px) {
+    /* Create Community Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--sidebar);
+      border: 1px solid var(--accent-hover);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-card h2 { font-size: 1.08rem; }
+
+    .modal-field label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .modal-field input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .modal-field input:focus { border-color: var(--accent-hover); }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 780px) {
       body { flex-direction: column; height: auto; min-height: 100vh; overflow: auto; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
-      .chat-area { min-height: 70vh; }
+      .server-rail { width: 100%; flex-direction: row; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 10px 12px; }
+      .rail-divider { width: 2px; height: 32px; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: none; }
+      .chat-area { min-height: 68vh; }
       .msg { max-width: 92%; }
     }
   </style>
 </head>
 <body>
+  <!-- Discord-style Community Icon Rail -->
+  <nav class="server-rail" id="communityRail" aria-label="Communities">
+    <button type="button" class="add-comm-btn" id="openCreateCommBtn" title="Create a Community">+</button>
+    <div class="rail-divider"></div>
+    <div id="communityIconsList" style="display:flex; flex-direction:inherit; gap:inherit; align-items:center;"></div>
+  </nav>
+
+  <!-- Channel & People Sidebar -->
   <aside class="sidebar">
     <div>
       <div class="brand">
-        <h1>💬 Groupfriends</h1>
+        <h1 id="activeCommName">Groupfriends</h1>
         <span class="real-pill">REAL ONLY</span>
       </div>
 
       <div style="margin-top:12px;">
-        <div class="section-label">Group Rooms</div>
-        <div class="room-list" id="roomList"></div>
+        <div class="section-row">
+          <span class="section-label">Text Channels</span>
+          <button type="button" class="mini-add-btn" id="addChannelBtn">+ Channel</button>
+        </div>
+        <div class="channel-list" id="channelList"></div>
       </div>
 
       <div style="margin-top:16px;">
-        <div class="section-label">Active Tabs / Sessions</div>
-        <div class="online-box" id="onlineList"></div>
+        <div class="section-label" style="margin-bottom:6px;">People in Groupfriends</div>
+        <div class="people-box" id="peopleList"></div>
       </div>
     </div>
 
     <div class="me-card">
-      <div class="section-label" style="margin-bottom:0;">Your Real Name</div>
-      <input type="text" id="usernameInput" class="me-input" maxlength="24" placeholder="Enter your name..." />
-      <div style="font-size:0.72rem; color:var(--muted);">
-        Tip: Open this file in another tab to test chatting between two people live!
-      </div>
+      <div class="section-label">Your Profile</div>
+      <input type="text" id="usernameInput" class="me-input" maxlength="24" placeholder="Display name..." />
+      <input type="text" id="bioInput" class="me-input" maxlength="40" placeholder="Status / tag (e.g. gaming)..." />
     </div>
   </aside>
 
+  <!-- Main Chat Area -->
   <main class="chat-area">
-    <header class="chat-header">
-      <div>
-        <div class="room-title" id="currentRoomTitle"># general</div>
-        <div class="room-sub" id="currentRoomDesc">Real people chat room — zero bots or AIs.</div>
+    <header class="top-bar">
+      <div class="channel-meta">
+        <div class="room-title" id="currentChannelTitle"># general</div>
+        <div class="room-sub" id="currentCommDesc">Real people chat — zero bots or AIs.</div>
       </div>
+
+      <div class="search-wrap">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="🔍 Search communities & real people..."
+          autocomplete="off"
+        />
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+
       <div class="header-actions">
         <button type="button" class="small-btn" onclick="openNewTab()">➕ New Peer Tab</button>
-        <button type="button" class="small-btn" onclick="clearCurrentRoom()">🧹 Clear Room</button>
+        <button type="button" class="small-btn" onclick="clearCurrentChannel()">🧹 Clear</button>
       </div>
     </header>
 
     <div class="messages" id="messagesContainer"></div>
 
     <form class="composer-bar" id="chatForm">
-      <input type="text" id="messageInput" class="msg-input" placeholder="Message your groupfriends..." autocomplete="off" />
+      <input type="text" id="messageInput" class="msg-input" placeholder="Message real people in this channel..." autocomplete="off" />
       <button type="submit" class="send-btn">Send</button>
     </form>
   </main>
 
+  <!-- Create Community Modal -->
+  <div class="modal-backdrop" id="createCommModal">
+    <div class="modal-card">
+      <h2>➕ Create a Community</h2>
+      <div class="modal-field">
+        <label for="newCommName">Community Name</label>
+        <input type="text" id="newCommName" maxlength="28" placeholder="e.g. Late Night Squad" />
+      </div>
+      <div class="modal-field">
+        <label for="newCommIcon">Icon Emoji</label>
+        <input type="text" id="newCommIcon" maxlength="4" value="🔥" />
+      </div>
+      <div class="modal-field">
+        <label for="newCommDesc">Vibe / Description</label>
+        <input type="text" id="newCommDesc" maxlength="60" placeholder="Real people talking gaming & builds" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="small-btn" id="cancelCommBtn">Cancel</button>
+        <button type="button" class="send-btn" style="padding:8px 14px; font-size:0.82rem;" id="confirmCommBtn">Create</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "groupfriends_real_chat_v1";
+    const STORAGE_KEY = "groupfriends_discord_real_v1";
     const TAB_ID = "tab_" + Math.random().toString(36).slice(2, 9);
-    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("groupfriends_live_channel") : null;
+    const channelBus = ("BroadcastChannel" in window) ? new BroadcastChannel("groupfriends_discord_bus") : null;
 
-    const ROOMS = [
-      { id: "general", name: "# general", desc: "Main hangout room for real friends." },
-      { id: "gaming", name: "# gaming", desc: "Talk matches, squads, servers, and scores." },
-      { id: "projects", name: "# projects", desc: "Share what you're building right now." }
-    ];
-
-    let activeRoom = "general";
-    let peerTabs = {};
+    function defaultData() {
+      return {
+        username: "Player_" + Math.floor(100 + Math.random() * 900),
+        bio: "Real human online",
+        activeCommId: "comm_main",
+        activeChannelId: "general",
+        knownPeople: {},
+        communities: [
+          {
+            id: "comm_main",
+            name: "Groupfriends HQ",
+            icon: "💬",
+            desc: "Main real-people hangout & group chat.",
+            channels: [
+              { id: "general", name: "general" },
+              { id: "gaming", name: "gaming" },
+              { id: "builds", name: "builds" }
+            ]
+          },
+          {
+            id: "comm_arcade",
+            name: "Weekend Arcade",
+            icon: "🎮",
+            desc: "Matches, high scores, and squad invites.",
+            channels: [
+              { id: "lobby", name: "lobby" },
+              { id: "clips", name: "clips" }
+            ]
+          }
+        ],
+        messages: {}
+      };
+    }
 
     function loadStore() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { username: "Friend_" + Math.floor(100 + Math.random() * 900), messages: {} };
+        if (!raw) return defaultData();
         const parsed = JSON.parse(raw);
+        const base = defaultData();
         return {
-          username: parsed.username || "Friend",
+          ...base,
+          ...parsed,
+          knownPeople: parsed.knownPeople && typeof parsed.knownPeople === "object" ? parsed.knownPeople : {},
+          communities: Array.isArray(parsed.communities) && parsed.communities.length ? parsed.communities : base.communities,
           messages: parsed.messages && typeof parsed.messages === "object" ? parsed.messages : {}
         };
       } catch {
-        return { username: "Friend", messages: {} };
+        return defaultData();
       }
     }
 
     let store = loadStore();
+    let liveTabs = {};
 
     function saveStore() {
       try {
@@ -407,65 +721,116 @@
         .replace(/"/g, "&quot;");
     }
 
-    function announcePresence() {
-      peerTabs[TAB_ID] = { name: store.username, room: activeRoom, seen: Date.now() };
-      const payload = { type: "presence", tabId: TAB_ID, name: store.username, room: activeRoom };
-      if (channel) channel.postMessage(payload);
-      renderOnlineList();
+    function getMsgKey(commId, chId) {
+      return `${commId}__${chId}`;
     }
 
-    function renderOnlineList() {
-      const now = Date.now();
-      const activeEntries = Object.entries(peerTabs)
-        .filter(([, info]) => now - info.seen < 12000);
-      peerTabs = Object.fromEntries(activeEntries);
+    function getActiveCommunity() {
+      return store.communities.find(c => c.id === store.activeCommId) || store.communities[0];
+    }
 
-      const box = document.getElementById("onlineList");
-      const values = Object.values(peerTabs);
-      if (values.length === 0) {
-        box.innerHTML = `<div style="font-size:0.78rem; color:var(--muted);">Waiting for other tabs...</div>`;
-        return;
+    function getActiveChannel(comm) {
+      return comm.channels.find(ch => ch.id === store.activeChannelId) || comm.channels[0];
+    }
+
+    function registerSelfAsPerson() {
+      store.knownPeople[store.username] = {
+        name: store.username,
+        bio: store.bio || "Real human",
+        commId: store.activeCommId,
+        lastSeen: Date.now()
+      };
+      liveTabs[TAB_ID] = {
+        name: store.username,
+        bio: store.bio || "Real human",
+        commId: store.activeCommId,
+        seen: Date.now()
+      };
+      saveStore();
+      if (channelBus) {
+        channelBus.postMessage({
+          type: "presence",
+          tabId: TAB_ID,
+          name: store.username,
+          bio: store.bio || "Real human",
+          commId: store.activeCommId
+        });
       }
-      box.innerHTML = values.map(u => `
-        <div class="online-user">
-          <span class="dot"></span>
-          <span><strong>${escapeHtml(u.name)}</strong> <span style="color:var(--muted);">in #${escapeHtml(u.room)}</span></span>
-        </div>
-      `).join("");
     }
 
-    function renderRooms() {
-      const list = document.getElementById("roomList");
-      list.innerHTML = "";
-      ROOMS.forEach(room => {
-        const count = (store.messages[room.id] || []).length;
+    function renderCommunityRail() {
+      const container = document.getElementById("communityIconsList");
+      container.innerHTML = "";
+      store.communities.forEach(comm => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "room-btn" + (room.id === activeRoom ? " active" : "");
-        btn.innerHTML = `<span>${escapeHtml(room.name)}</span><span class="room-count">${count}</span>`;
-        btn.onclick = () => selectRoom(room.id);
+        btn.className = "comm-icon-btn" + (comm.id === store.activeCommId ? " active" : "");
+        btn.title = comm.name;
+        btn.textContent = comm.icon || "💬";
+        btn.onclick = () => selectCommunity(comm.id);
+        container.appendChild(btn);
+      });
+    }
+
+    function renderChannels(comm) {
+      const list = document.getElementById("channelList");
+      list.innerHTML = "";
+      comm.channels.forEach(ch => {
+        const key = getMsgKey(comm.id, ch.id);
+        const count = (store.messages[key] || []).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "channel-btn" + (ch.id === store.activeChannelId ? " active" : "");
+        btn.innerHTML = `<span># ${escapeHtml(ch.name)}</span><span class="msg-badge">${count}</span>`;
+        btn.onclick = () => selectChannel(ch.id);
         list.appendChild(btn);
       });
     }
 
-    function selectRoom(roomId) {
-      activeRoom = roomId;
-      const room = ROOMS.find(r => r.id === roomId) || ROOMS[0];
-      document.getElementById("currentRoomTitle").textContent = room.name;
-      document.getElementById("currentRoomDesc").textContent = room.desc;
-      renderRooms();
-      renderMessages();
-      announcePresence();
+    function renderPeople() {
+      const box = document.getElementById("peopleList");
+      const peopleArr = Object.values(store.knownPeople);
+      if (peopleArr.length === 0) {
+        box.innerHTML = `<div style="font-size:0.76rem; color:var(--muted);">No users recorded yet.</div>`;
+        return;
+      }
+
+      const now = Date.now();
+      const onlineNames = new Set(
+        Object.values(liveTabs)
+          .filter(t => now - t.seen < 12000)
+          .map(t => t.name)
+      );
+
+      box.innerHTML = peopleArr.map(p => {
+        const isOnline = onlineNames.has(p.name) || p.name === store.username;
+        return `
+          <div class="person-row">
+            <div class="person-left">
+              <span class="dot ${isOnline ? "" : "offline"}"></span>
+              <span class="person-name">${escapeHtml(p.name)}</span>
+            </div>
+            <span style="font-size:0.68rem; color:var(--muted);">${isOnline ? "online" : "saved"}</span>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderMessages() {
+      const comm = getActiveCommunity();
+      const ch = getActiveChannel(comm);
+      document.getElementById("activeCommName").textContent = `${comm.icon} ${comm.name}`;
+      document.getElementById("currentChannelTitle").textContent = `# ${ch.name}`;
+      document.getElementById("currentCommDesc").textContent = `${comm.name} — ${comm.desc}`;
+
       const container = document.getElementById("messagesContainer");
-      const list = store.messages[activeRoom] || [];
+      const list = store.messages[getMsgKey(comm.id, ch.id)] || [];
+
       if (list.length === 0) {
         container.innerHTML = `
           <div class="empty-state">
-            No messages in <strong>#${escapeHtml(activeRoom)}</strong> yet.<br/>
-            Type below to start talking with real people—no AI bots here!
+            Welcome to <strong>#${escapeHtml(ch.name)}</strong> in <strong>${escapeHtml(comm.name)}</strong>.<br/>
+            Real people chat only—no fake AI bots. Send the first message!
           </div>
         `;
         return;
@@ -487,72 +852,243 @@
       container.scrollTop = container.scrollHeight;
     }
 
-    function appendMessageToRoom(roomId, msgObj, broadcast = true) {
-      if (!store.messages[roomId]) store.messages[roomId] = [];
-      store.messages[roomId].push(msgObj);
+    function selectCommunity(commId) {
+      store.activeCommId = commId;
+      const comm = getActiveCommunity();
+      store.activeChannelId = comm.channels[0].id;
       saveStore();
-      renderRooms();
-      if (roomId === activeRoom) renderMessages();
-      if (broadcast && channel) {
-        channel.postMessage({ type: "message", roomId, message: msgObj });
-      }
+      renderCommunityRail();
+      renderChannels(comm);
+      renderMessages();
+      registerSelfAsPerson();
     }
 
+    function selectChannel(chId) {
+      store.activeChannelId = chId;
+      saveStore();
+      renderChannels(getActiveCommunity());
+      renderMessages();
+    }
+
+    /* Create Community Modal */
+    const modal = document.getElementById("createCommModal");
+    document.getElementById("openCreateCommBtn").addEventListener("click", () => {
+      document.getElementById("newCommName").value = "";
+      document.getElementById("newCommIcon").value = "🔥";
+      document.getElementById("newCommDesc").value = "";
+      modal.classList.add("open");
+      document.getElementById("newCommName").focus();
+    });
+
+    document.getElementById("cancelCommBtn").addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+
+    document.getElementById("confirmCommBtn").addEventListener("click", () => {
+      const nameVal = document.getElementById("newCommName").value.trim();
+      const iconVal = document.getElementById("newCommIcon").value.trim() || "🚀";
+      const descVal = document.getElementById("newCommDesc").value.trim() || "Real people community room.";
+      if (!nameVal) return;
+
+      const newId = "comm_" + Date.now();
+      store.communities.push({
+        id: newId,
+        name: nameVal,
+        icon: iconVal,
+        desc: descVal,
+        channels: [{ id: "general", name: "general" }, { id: "hangout", name: "hangout" }]
+      });
+      store.activeCommId = newId;
+      store.activeChannelId = "general";
+      saveStore();
+      modal.classList.remove("open");
+      renderCommunityRail();
+      renderChannels(getActiveCommunity());
+      renderMessages();
+      if (channelBus) channelBus.postMessage({ type: "sync" });
+    });
+
+    /* Add Channel inside Current Community */
+    document.getElementById("addChannelBtn").addEventListener("click", () => {
+      const raw = prompt("New channel name (e.g. memes, squads, music):");
+      if (!raw) return;
+      const clean = raw.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-").replace(/^-+|-+$/g, "");
+      if (!clean) return;
+      const comm = getActiveCommunity();
+      if (!comm.channels.some(c => c.id === clean)) {
+        comm.channels.push({ id: clean, name: clean });
+        store.activeChannelId = clean;
+        saveStore();
+        renderChannels(comm);
+        renderMessages();
+        if (channelBus) channelBus.postMessage({ type: "sync" });
+      }
+    });
+
+    /* Send Message */
     document.getElementById("chatForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("messageInput");
       const text = input.value.trim();
       if (!text) return;
 
-      const now = new Date();
-      const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      appendMessageToRoom(activeRoom, {
+      const comm = getActiveCommunity();
+      const ch = getActiveChannel(comm);
+      const key = getMsgKey(comm.id, ch.id);
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      const msgObj = {
         id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        author: store.username || "Friend",
+        author: store.username || "Player",
         text,
         time
-      }, true);
+      };
+
+      if (!store.messages[key]) store.messages[key] = [];
+      store.messages[key].push(msgObj);
+      registerSelfAsPerson();
+      saveStore();
+      renderChannels(comm);
+      renderMessages();
+
+      if (channelBus) {
+        channelBus.postMessage({ type: "message", key, message: msgObj });
+      }
 
       input.value = "";
       input.focus();
     });
 
-    const usernameInput = document.getElementById("usernameInput");
-    usernameInput.value = store.username;
-    usernameInput.addEventListener("input", () => {
-      store.username = usernameInput.value.trim() || "Friend";
+    function clearCurrentChannel() {
+      const comm = getActiveCommunity();
+      const ch = getActiveChannel(comm);
+      const key = getMsgKey(comm.id, ch.id);
+      store.messages[key] = [];
       saveStore();
+      renderChannels(comm);
       renderMessages();
-      announcePresence();
-    });
-
-    function clearCurrentRoom() {
-      store.messages[activeRoom] = [];
-      saveStore();
-      renderRooms();
-      renderMessages();
-      if (channel) channel.postMessage({ type: "clear", roomId: activeRoom });
+      if (channelBus) channelBus.postMessage({ type: "sync" });
     }
 
     function openNewTab() {
       window.open(window.location.href, "_blank");
     }
 
-    if (channel) {
-      channel.onmessage = (event) => {
+    /* Search Communities & People */
+    const searchInput = document.getElementById("searchInput");
+    const searchDropdown = document.getElementById("searchDropdown");
+
+    function updateSearchResults() {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        searchDropdown.classList.remove("open");
+        searchDropdown.innerHTML = "";
+        return;
+      }
+
+      const matchedComms = store.communities.filter(c =>
+        c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)
+      );
+      const matchedPeople = Object.values(store.knownPeople).filter(p =>
+        p.name.toLowerCase().includes(q) || (p.bio && p.bio.toLowerCase().includes(q))
+      );
+
+      let html = "";
+
+      html += `<div class="search-group-title">Communities (${matchedComms.length})</div>`;
+      if (matchedComms.length === 0) {
+        html += `<div style="font-size:0.78rem; color:var(--muted); padding:4px 6px;">No matching communities</div>`;
+      } else {
+        matchedComms.forEach(c => {
+          html += `
+            <div class="search-item" data-jump-comm="${escapeHtml(c.id)}">
+              <span><strong>${escapeHtml(c.icon)} ${escapeHtml(c.name)}</strong></span>
+              <span style="font-size:0.72rem; color:#c4b5fd;">Join →</span>
+            </div>
+          `;
+        });
+      }
+
+      html += `<div class="search-group-title">People (${matchedPeople.length})</div>`;
+      if (matchedPeople.length === 0) {
+        html += `<div style="font-size:0.78rem; color:var(--muted); padding:4px 6px;">No matching people</div>`;
+      } else {
+        matchedPeople.forEach(p => {
+          html += `
+            <div class="search-item" data-jump-comm="${escapeHtml(p.commId || "comm_main")}">
+              <span><strong>👤 ${escapeHtml(p.name)}</strong> <span style="color:var(--muted); font-size:0.75rem;">— ${escapeHtml(p.bio || "")}</span></span>
+              <span style="font-size:0.72rem; color:#86efac;">Room →</span>
+            </div>
+          `;
+        });
+      }
+
+      searchDropdown.innerHTML = html;
+      searchDropdown.classList.add("open");
+
+      searchDropdown.querySelectorAll("[data-jump-comm]").forEach(el => {
+        el.addEventListener("click", () => {
+          const targetId = el.getAttribute("data-jump-comm");
+          selectCommunity(targetId);
+          searchDropdown.classList.remove("open");
+          searchInput.value = "";
+        });
+      });
+    }
+
+    searchInput.addEventListener("input", updateSearchResults);
+    searchInput.addEventListener("focus", updateSearchResults);
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) {
+        searchDropdown.classList.remove("open");
+      }
+    });
+
+    /* Profile Inputs */
+    const usernameInput = document.getElementById("usernameInput");
+    const bioInput = document.getElementById("bioInput");
+    usernameInput.value = store.username;
+    bioInput.value = store.bio;
+
+    usernameInput.addEventListener("input", () => {
+      store.username = usernameInput.value.trim() || "Player";
+      registerSelfAsPerson();
+      renderPeople();
+      renderMessages();
+    });
+
+    bioInput.addEventListener("input", () => {
+      store.bio = bioInput.value.trim() || "Real human";
+      registerSelfAsPerson();
+      renderPeople();
+    });
+
+    /* Cross-Tab Sync */
+    if (channelBus) {
+      channelBus.onmessage = (event) => {
         const data = event.data;
         if (!data) return;
-        if (data.type === "message") {
+        if (data.type === "presence") {
+          liveTabs[data.tabId] = {
+            name: data.name,
+            bio: data.bio,
+            commId: data.commId,
+            seen: Date.now()
+          };
+          store.knownPeople[data.name] = {
+            name: data.name,
+            bio: data.bio,
+            commId: data.commId,
+            lastSeen: Date.now()
+          };
+          saveStore();
+          renderPeople();
+        } else if (data.type === "message" || data.type === "sync") {
           store = loadStore();
-          renderRooms();
-          if (data.roomId === activeRoom) renderMessages();
-        } else if (data.type === "clear") {
-          store = loadStore();
-          renderRooms();
-          if (data.roomId === activeRoom) renderMessages();
-        } else if (data.type === "presence") {
-          peerTabs[data.tabId] = { name: data.name, room: data.room, seen: Date.now() };
-          renderOnlineList();
+          renderCommunityRail();
+          renderChannels(getActiveCommunity());
+          renderPeople();
+          renderMessages();
         }
       };
     }
@@ -560,14 +1096,23 @@
     window.addEventListener("storage", (e) => {
       if (e.key === STORAGE_KEY) {
         store = loadStore();
-        usernameInput.value = store.username;
-        renderRooms();
+        renderCommunityRail();
+        renderChannels(getActiveCommunity());
+        renderPeople();
         renderMessages();
       }
     });
 
-    setInterval(announcePresence, 4000);
-    selectRoom("general");
+    setInterval(() => {
+      registerSelfAsPerson();
+      renderPeople();
+    }, 4000);
+
+    registerSelfAsPerson();
+    renderCommunityRail();
+    renderChannels(getActiveCommunity());
+    renderPeople();
+    renderMessages();
   </script>
 </body>
 </html>
