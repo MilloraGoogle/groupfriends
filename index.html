@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Groupfriends — Real People Communities</title>
+  <title>Groupfriends — Real People Communities & DMs</title>
   <style>
     :root {
       --bg: #090710;
@@ -31,7 +31,7 @@
       overflow: hidden;
     }
 
-    /* Far-Left Community Rail (Discord style) */
+    /* Far-Left Community Rail */
     .server-rail {
       width: 72px;
       background: var(--rail);
@@ -58,7 +58,6 @@
       display: grid;
       place-items: center;
       transition: 0.14s;
-      position: relative;
       flex-shrink: 0;
     }
 
@@ -105,9 +104,9 @@
       flex-shrink: 0;
     }
 
-    /* Channel & Search Sidebar */
+    /* Channel & DM Sidebar */
     .sidebar {
-      width: 268px;
+      width: 274px;
       background: var(--sidebar);
       border-right: 1px solid var(--border);
       display: flex;
@@ -129,7 +128,7 @@
     }
 
     .brand h1 {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 900;
       white-space: nowrap;
       overflow: hidden;
@@ -145,6 +144,30 @@
       padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .mode-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-hover);
+      color: #fff;
     }
 
     .section-row {
@@ -188,12 +211,13 @@
       padding: 7px 10px;
       border-radius: 9px;
       text-align: left;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
 
     .channel-btn:hover {
@@ -213,6 +237,7 @@
       padding: 2px 6px;
       border-radius: 999px;
       color: #d8b4fe;
+      flex-shrink: 0;
     }
 
     .people-box {
@@ -220,7 +245,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
-      max-height: 155px;
+      max-height: 150px;
       overflow-y: auto;
     }
 
@@ -246,6 +271,23 @@
       overflow: hidden;
       text-overflow: ellipsis;
       font-weight: 700;
+    }
+
+    .dm-pill-btn {
+      background: #2b2050;
+      border: 1px solid var(--border);
+      color: #e9d5ff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dm-pill-btn:hover {
+      background: var(--accent);
+      color: #fff;
     }
 
     .dot {
@@ -304,7 +346,7 @@
 
     .search-wrap {
       flex: 1;
-      max-width: 440px;
+      max-width: 420px;
       position: relative;
     }
 
@@ -357,6 +399,7 @@
       font-size: 0.83rem;
       background: rgba(255, 255, 255, 0.02);
       margin-bottom: 4px;
+      gap: 8px;
     }
 
     .search-item:hover { background: var(--accent-soft); }
@@ -555,27 +598,42 @@
   </style>
 </head>
 <body>
-  <!-- Discord-style Community Icon Rail -->
+  <!-- Far-Left Community Rail -->
   <nav class="server-rail" id="communityRail" aria-label="Communities">
     <button type="button" class="add-comm-btn" id="openCreateCommBtn" title="Create a Community">+</button>
+    <div class="rail-divider"></div>
+    <button type="button" class="comm-icon-btn" id="railDmBtn" title="Direct Messages" onclick="switchToDmMode()">✉️</button>
     <div class="rail-divider"></div>
     <div id="communityIconsList" style="display:flex; flex-direction:inherit; gap:inherit; align-items:center;"></div>
   </nav>
 
-  <!-- Channel & People Sidebar -->
+  <!-- Channel & DM Sidebar -->
   <aside class="sidebar">
     <div>
       <div class="brand">
-        <h1 id="activeCommName">Groupfriends</h1>
+        <h1 id="sidebarTitle">Groupfriends</h1>
         <span class="real-pill">REAL ONLY</span>
       </div>
 
-      <div style="margin-top:12px;">
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="modeChannelsBtn" onclick="switchToChannelMode()"># Channels</button>
+        <button type="button" class="mode-btn" id="modeDmsBtn" onclick="switchToDmMode()">💬 DMs</button>
+      </div>
+
+      <div id="channelsSection" style="margin-top:12px;">
         <div class="section-row">
           <span class="section-label">Text Channels</span>
           <button type="button" class="mini-add-btn" id="addChannelBtn">+ Channel</button>
         </div>
         <div class="channel-list" id="channelList"></div>
+      </div>
+
+      <div id="dmsSection" style="display:none; margin-top:12px;">
+        <div class="section-row">
+          <span class="section-label">Direct Messages</span>
+          <button type="button" class="mini-add-btn" id="newDmPersonBtn">+ Person</button>
+        </div>
+        <div class="channel-list" id="dmThreadList"></div>
       </div>
 
       <div style="margin-top:16px;">
@@ -587,7 +645,7 @@
     <div class="me-card">
       <div class="section-label">Your Profile</div>
       <input type="text" id="usernameInput" class="me-input" maxlength="24" placeholder="Display name..." />
-      <input type="text" id="bioInput" class="me-input" maxlength="40" placeholder="Status / tag (e.g. gaming)..." />
+      <input type="text" id="bioInput" class="me-input" maxlength="40" placeholder="Status / tag..." />
     </div>
   </aside>
 
@@ -595,8 +653,8 @@
   <main class="chat-area">
     <header class="top-bar">
       <div class="channel-meta">
-        <div class="room-title" id="currentChannelTitle"># general</div>
-        <div class="room-sub" id="currentCommDesc">Real people chat — zero bots or AIs.</div>
+        <div class="room-title" id="currentChatTitle"># general</div>
+        <div class="room-sub" id="currentChatSub">Real people chat — zero bots or AIs.</div>
       </div>
 
       <div class="search-wrap">
@@ -612,14 +670,14 @@
 
       <div class="header-actions">
         <button type="button" class="small-btn" onclick="openNewTab()">➕ New Peer Tab</button>
-        <button type="button" class="small-btn" onclick="clearCurrentChannel()">🧹 Clear</button>
+        <button type="button" class="small-btn" onclick="clearCurrentView()">🧹 Clear</button>
       </div>
     </header>
 
     <div class="messages" id="messagesContainer"></div>
 
     <form class="composer-bar" id="chatForm">
-      <input type="text" id="messageInput" class="msg-input" placeholder="Message real people in this channel..." autocomplete="off" />
+      <input type="text" id="messageInput" class="msg-input" placeholder="Message real people..." autocomplete="off" />
       <button type="submit" class="send-btn">Send</button>
     </form>
   </main>
@@ -648,17 +706,21 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "groupfriends_discord_real_v1";
+    const STORAGE_KEY = "groupfriends_discord_dm_v1";
     const TAB_ID = "tab_" + Math.random().toString(36).slice(2, 9);
-    const channelBus = ("BroadcastChannel" in window) ? new BroadcastChannel("groupfriends_discord_bus") : null;
+    const channelBus = ("BroadcastChannel" in window) ? new BroadcastChannel("groupfriends_discord_dm_bus") : null;
 
     function defaultData() {
       return {
         username: "Player_" + Math.floor(100 + Math.random() * 900),
         bio: "Real human online",
+        viewMode: "channels", // "channels" | "dms"
         activeCommId: "comm_main",
         activeChannelId: "general",
-        knownPeople: {},
+        activeDmPeer: "Friend_One",
+        knownPeople: {
+          "Friend_One": { name: "Friend_One", bio: "Ready to chat", commId: "comm_main", lastSeen: 0 }
+        },
         communities: [
           {
             id: "comm_main",
@@ -682,7 +744,8 @@
             ]
           }
         ],
-        messages: {}
+        messages: {},
+        dms: {}
       };
     }
 
@@ -695,9 +758,12 @@
         return {
           ...base,
           ...parsed,
-          knownPeople: parsed.knownPeople && typeof parsed.knownPeople === "object" ? parsed.knownPeople : {},
+          viewMode: parsed.viewMode === "dms" ? "dms" : "channels",
+          activeDmPeer: parsed.activeDmPeer || "Friend_One",
+          knownPeople: parsed.knownPeople && typeof parsed.knownPeople === "object" ? parsed.knownPeople : base.knownPeople,
           communities: Array.isArray(parsed.communities) && parsed.communities.length ? parsed.communities : base.communities,
-          messages: parsed.messages && typeof parsed.messages === "object" ? parsed.messages : {}
+          messages: parsed.messages && typeof parsed.messages === "object" ? parsed.messages : {},
+          dms: parsed.dms && typeof parsed.dms === "object" ? parsed.dms : {}
         };
       } catch {
         return defaultData();
@@ -723,6 +789,10 @@
 
     function getMsgKey(commId, chId) {
       return `${commId}__${chId}`;
+    }
+
+    function getDmKey(userA, userB) {
+      return [String(userA).trim(), String(userB).trim()].sort().join(":::");
     }
 
     function getActiveCommunity() {
@@ -761,15 +831,35 @@
     function renderCommunityRail() {
       const container = document.getElementById("communityIconsList");
       container.innerHTML = "";
+      const railDmBtn = document.getElementById("railDmBtn");
+      railDmBtn.classList.toggle("active", store.viewMode === "dms");
+
       store.communities.forEach(comm => {
+        const isSelected = store.viewMode === "channels" && comm.id === store.activeCommId;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "comm-icon-btn" + (comm.id === store.activeCommId ? " active" : "");
+        btn.className = "comm-icon-btn" + (isSelected ? " active" : "");
         btn.title = comm.name;
         btn.textContent = comm.icon || "💬";
-        btn.onclick = () => selectCommunity(comm.id);
+        btn.onclick = () => {
+          store.viewMode = "channels";
+          selectCommunity(comm.id);
+        };
         container.appendChild(btn);
       });
+    }
+
+    function renderSidebarModes() {
+      const isDm = store.viewMode === "dms";
+      document.getElementById("modeChannelsBtn").classList.toggle("active", !isDm);
+      document.getElementById("modeDmsBtn").classList.toggle("active", isDm);
+      document.getElementById("channelsSection").style.display = isDm ? "none" : "block";
+      document.getElementById("dmsSection").style.display = isDm ? "block" : "none";
+
+      const comm = getActiveCommunity();
+      document.getElementById("sidebarTitle").textContent = isDm
+        ? "💬 Direct Messages"
+        : `${comm.icon} ${comm.name}`;
     }
 
     function renderChannels(comm) {
@@ -783,6 +873,34 @@
         btn.className = "channel-btn" + (ch.id === store.activeChannelId ? " active" : "");
         btn.innerHTML = `<span># ${escapeHtml(ch.name)}</span><span class="msg-badge">${count}</span>`;
         btn.onclick = () => selectChannel(ch.id);
+        list.appendChild(btn);
+      });
+    }
+
+    function renderDmThreads() {
+      const list = document.getElementById("dmThreadList");
+      const otherPeople = Object.values(store.knownPeople)
+        .map(p => p.name)
+        .filter(name => name && name !== store.username);
+
+      if (!otherPeople.includes(store.activeDmPeer) && store.activeDmPeer && store.activeDmPeer !== store.username) {
+        otherPeople.unshift(store.activeDmPeer);
+      }
+
+      if (otherPeople.length === 0) {
+        list.innerHTML = `<div style="font-size:0.76rem; color:var(--muted);">Open another tab or add a person to DM.</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      otherPeople.forEach(peerName => {
+        const dmKey = getDmKey(store.username, peerName);
+        const count = (store.dms[dmKey] || []).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "channel-btn" + (peerName === store.activeDmPeer ? " active" : "");
+        btn.innerHTML = `<span>👤 ${escapeHtml(peerName)}</span><span class="msg-badge">${count}</span>`;
+        btn.onclick = () => openDmWith(peerName);
         list.appendChild(btn);
       });
     }
@@ -803,29 +921,71 @@
       );
 
       box.innerHTML = peopleArr.map(p => {
-        const isOnline = onlineNames.has(p.name) || p.name === store.username;
+        const isMe = p.name === store.username;
+        const isOnline = onlineNames.has(p.name) || isMe;
         return `
           <div class="person-row">
             <div class="person-left">
               <span class="dot ${isOnline ? "" : "offline"}"></span>
               <span class="person-name">${escapeHtml(p.name)}</span>
             </div>
-            <span style="font-size:0.68rem; color:var(--muted);">${isOnline ? "online" : "saved"}</span>
+            ${isMe
+              ? `<span style="font-size:0.68rem; color:#c4b5fd;">you</span>`
+              : `<button type="button" class="dm-pill-btn" onclick="openDmWith('${escapeHtml(p.name.replace(/'/g, "\\'"))}')">DM</button>`
+            }
           </div>
         `;
       }).join("");
     }
 
     function renderMessages() {
-      const comm = getActiveCommunity();
-      const ch = getActiveChannel(comm);
-      document.getElementById("activeCommName").textContent = `${comm.icon} ${comm.name}`;
-      document.getElementById("currentChannelTitle").textContent = `# ${ch.name}`;
-      document.getElementById("currentCommDesc").textContent = `${comm.name} — ${comm.desc}`;
+      renderSidebarModes();
+      renderCommunityRail();
 
       const container = document.getElementById("messagesContainer");
-      const list = store.messages[getMsgKey(comm.id, ch.id)] || [];
+      const input = document.getElementById("messageInput");
 
+      if (store.viewMode === "dms") {
+        const peer = store.activeDmPeer || "Friend_One";
+        document.getElementById("currentChatTitle").textContent = `💬 DM with ${peer}`;
+        document.getElementById("currentChatSub").textContent = `Private direct messages between real people — no bots or AIs.`;
+        input.placeholder = `Message ${peer} directly...`;
+
+        const dmKey = getDmKey(store.username, peer);
+        const list = store.dms[dmKey] || [];
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              Start a direct message thread with <strong>${escapeHtml(peer)}</strong>.<br/>
+              Open another tab with a different name or send a message below!
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = list.map(m => {
+          const isMine = m.author === store.username;
+          return `
+            <div class="msg ${isMine ? "mine" : ""}">
+              <div class="msg-top">
+                <span class="msg-author">${escapeHtml(m.author)}</span>
+                <span class="msg-time">${escapeHtml(m.time)}</span>
+              </div>
+              <div class="msg-text">${escapeHtml(m.text)}</div>
+            </div>
+          `;
+        }).join("");
+        container.scrollTop = container.scrollHeight;
+        return;
+      }
+
+      const comm = getActiveCommunity();
+      const ch = getActiveChannel(comm);
+      document.getElementById("currentChatTitle").textContent = `# ${ch.name}`;
+      document.getElementById("currentChatSub").textContent = `${comm.name} — ${comm.desc}`;
+      input.placeholder = `Message #${ch.name} in ${comm.name}...`;
+
+      const list = store.messages[getMsgKey(comm.id, ch.id)] || [];
       if (list.length === 0) {
         container.innerHTML = `
           <div class="empty-state">
@@ -852,267 +1012,11 @@
       container.scrollTop = container.scrollHeight;
     }
 
-    function selectCommunity(commId) {
-      store.activeCommId = commId;
-      const comm = getActiveCommunity();
-      store.activeChannelId = comm.channels[0].id;
-      saveStore();
-      renderCommunityRail();
-      renderChannels(comm);
-      renderMessages();
-      registerSelfAsPerson();
-    }
-
-    function selectChannel(chId) {
-      store.activeChannelId = chId;
+    function switchToChannelMode() {
+      store.viewMode = "channels";
       saveStore();
       renderChannels(getActiveCommunity());
       renderMessages();
     }
 
-    /* Create Community Modal */
-    const modal = document.getElementById("createCommModal");
-    document.getElementById("openCreateCommBtn").addEventListener("click", () => {
-      document.getElementById("newCommName").value = "";
-      document.getElementById("newCommIcon").value = "🔥";
-      document.getElementById("newCommDesc").value = "";
-      modal.classList.add("open");
-      document.getElementById("newCommName").focus();
-    });
-
-    document.getElementById("cancelCommBtn").addEventListener("click", () => {
-      modal.classList.remove("open");
-    });
-
-    document.getElementById("confirmCommBtn").addEventListener("click", () => {
-      const nameVal = document.getElementById("newCommName").value.trim();
-      const iconVal = document.getElementById("newCommIcon").value.trim() || "🚀";
-      const descVal = document.getElementById("newCommDesc").value.trim() || "Real people community room.";
-      if (!nameVal) return;
-
-      const newId = "comm_" + Date.now();
-      store.communities.push({
-        id: newId,
-        name: nameVal,
-        icon: iconVal,
-        desc: descVal,
-        channels: [{ id: "general", name: "general" }, { id: "hangout", name: "hangout" }]
-      });
-      store.activeCommId = newId;
-      store.activeChannelId = "general";
-      saveStore();
-      modal.classList.remove("open");
-      renderCommunityRail();
-      renderChannels(getActiveCommunity());
-      renderMessages();
-      if (channelBus) channelBus.postMessage({ type: "sync" });
-    });
-
-    /* Add Channel inside Current Community */
-    document.getElementById("addChannelBtn").addEventListener("click", () => {
-      const raw = prompt("New channel name (e.g. memes, squads, music):");
-      if (!raw) return;
-      const clean = raw.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-").replace(/^-+|-+$/g, "");
-      if (!clean) return;
-      const comm = getActiveCommunity();
-      if (!comm.channels.some(c => c.id === clean)) {
-        comm.channels.push({ id: clean, name: clean });
-        store.activeChannelId = clean;
-        saveStore();
-        renderChannels(comm);
-        renderMessages();
-        if (channelBus) channelBus.postMessage({ type: "sync" });
-      }
-    });
-
-    /* Send Message */
-    document.getElementById("chatForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = document.getElementById("messageInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      const comm = getActiveCommunity();
-      const ch = getActiveChannel(comm);
-      const key = getMsgKey(comm.id, ch.id);
-      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-      const msgObj = {
-        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        author: store.username || "Player",
-        text,
-        time
-      };
-
-      if (!store.messages[key]) store.messages[key] = [];
-      store.messages[key].push(msgObj);
-      registerSelfAsPerson();
-      saveStore();
-      renderChannels(comm);
-      renderMessages();
-
-      if (channelBus) {
-        channelBus.postMessage({ type: "message", key, message: msgObj });
-      }
-
-      input.value = "";
-      input.focus();
-    });
-
-    function clearCurrentChannel() {
-      const comm = getActiveCommunity();
-      const ch = getActiveChannel(comm);
-      const key = getMsgKey(comm.id, ch.id);
-      store.messages[key] = [];
-      saveStore();
-      renderChannels(comm);
-      renderMessages();
-      if (channelBus) channelBus.postMessage({ type: "sync" });
-    }
-
-    function openNewTab() {
-      window.open(window.location.href, "_blank");
-    }
-
-    /* Search Communities & People */
-    const searchInput = document.getElementById("searchInput");
-    const searchDropdown = document.getElementById("searchDropdown");
-
-    function updateSearchResults() {
-      const q = searchInput.value.trim().toLowerCase();
-      if (!q) {
-        searchDropdown.classList.remove("open");
-        searchDropdown.innerHTML = "";
-        return;
-      }
-
-      const matchedComms = store.communities.filter(c =>
-        c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)
-      );
-      const matchedPeople = Object.values(store.knownPeople).filter(p =>
-        p.name.toLowerCase().includes(q) || (p.bio && p.bio.toLowerCase().includes(q))
-      );
-
-      let html = "";
-
-      html += `<div class="search-group-title">Communities (${matchedComms.length})</div>`;
-      if (matchedComms.length === 0) {
-        html += `<div style="font-size:0.78rem; color:var(--muted); padding:4px 6px;">No matching communities</div>`;
-      } else {
-        matchedComms.forEach(c => {
-          html += `
-            <div class="search-item" data-jump-comm="${escapeHtml(c.id)}">
-              <span><strong>${escapeHtml(c.icon)} ${escapeHtml(c.name)}</strong></span>
-              <span style="font-size:0.72rem; color:#c4b5fd;">Join →</span>
-            </div>
-          `;
-        });
-      }
-
-      html += `<div class="search-group-title">People (${matchedPeople.length})</div>`;
-      if (matchedPeople.length === 0) {
-        html += `<div style="font-size:0.78rem; color:var(--muted); padding:4px 6px;">No matching people</div>`;
-      } else {
-        matchedPeople.forEach(p => {
-          html += `
-            <div class="search-item" data-jump-comm="${escapeHtml(p.commId || "comm_main")}">
-              <span><strong>👤 ${escapeHtml(p.name)}</strong> <span style="color:var(--muted); font-size:0.75rem;">— ${escapeHtml(p.bio || "")}</span></span>
-              <span style="font-size:0.72rem; color:#86efac;">Room →</span>
-            </div>
-          `;
-        });
-      }
-
-      searchDropdown.innerHTML = html;
-      searchDropdown.classList.add("open");
-
-      searchDropdown.querySelectorAll("[data-jump-comm]").forEach(el => {
-        el.addEventListener("click", () => {
-          const targetId = el.getAttribute("data-jump-comm");
-          selectCommunity(targetId);
-          searchDropdown.classList.remove("open");
-          searchInput.value = "";
-        });
-      });
-    }
-
-    searchInput.addEventListener("input", updateSearchResults);
-    searchInput.addEventListener("focus", updateSearchResults);
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".search-wrap")) {
-        searchDropdown.classList.remove("open");
-      }
-    });
-
-    /* Profile Inputs */
-    const usernameInput = document.getElementById("usernameInput");
-    const bioInput = document.getElementById("bioInput");
-    usernameInput.value = store.username;
-    bioInput.value = store.bio;
-
-    usernameInput.addEventListener("input", () => {
-      store.username = usernameInput.value.trim() || "Player";
-      registerSelfAsPerson();
-      renderPeople();
-      renderMessages();
-    });
-
-    bioInput.addEventListener("input", () => {
-      store.bio = bioInput.value.trim() || "Real human";
-      registerSelfAsPerson();
-      renderPeople();
-    });
-
-    /* Cross-Tab Sync */
-    if (channelBus) {
-      channelBus.onmessage = (event) => {
-        const data = event.data;
-        if (!data) return;
-        if (data.type === "presence") {
-          liveTabs[data.tabId] = {
-            name: data.name,
-            bio: data.bio,
-            commId: data.commId,
-            seen: Date.now()
-          };
-          store.knownPeople[data.name] = {
-            name: data.name,
-            bio: data.bio,
-            commId: data.commId,
-            lastSeen: Date.now()
-          };
-          saveStore();
-          renderPeople();
-        } else if (data.type === "message" || data.type === "sync") {
-          store = loadStore();
-          renderCommunityRail();
-          renderChannels(getActiveCommunity());
-          renderPeople();
-          renderMessages();
-        }
-      };
-    }
-
-    window.addEventListener("storage", (e) => {
-      if (e.key === STORAGE_KEY) {
-        store = loadStore();
-        renderCommunityRail();
-        renderChannels(getActiveCommunity());
-        renderPeople();
-        renderMessages();
-      }
-    });
-
-    setInterval(() => {
-      registerSelfAsPerson();
-      renderPeople();
-    }, 4000);
-
-    registerSelfAsPerson();
-    renderCommunityRail();
-    renderChannels(getActiveCommunity());
-    renderPeople();
-    renderMessages();
-  </script>
-</body>
-</html>
+    function switchToDmMode() {
